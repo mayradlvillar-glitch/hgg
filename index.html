@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard de Ventas Anuales</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: #4361ee;
+            --secondary: #3f37c9;
+            --success: #4cc9f0;
+            --danger: #f72585;
+            --warning: #f8961e;
+            --info: #4895ef;
+            --light: #f8f9fa;
+            --dark: #212529;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fb;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 20px 0;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+        }
+        
+        h1 {
+            font-size: 2.2rem;
+            margin-bottom: 5px;
+        }
+        
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .filters {
+            background-color: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            margin-bottom: 30px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            align-items: center;
+        }
+        
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        label {
+            font-weight: 600;
+            color: var(--dark);
+        }
+        
+        select {
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            background-color: white;
+            font-size: 1rem;
+            min-width: 200px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(67, 97, 238, 0.2);
+        }
+        
+        .stats-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .card {
+            background-color: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .card h3 {
+            font-size: 1rem;
+            color: #666;
+            margin-bottom: 10px;
+        }
+        
+        .card .value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+        
+        .charts-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        
+        .chart-card {
+            background-color: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+        
+        .chart-card h2 {
+            margin-bottom: 15px;
+            color: var(--dark);
+            font-size: 1.4rem;
+        }
+        
+        .chart-container {
+            position: relative;
+            height: 300px;
+            width: 100%;
+        }
+        
+        .product-list {
+            background-color: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            margin-bottom: 30px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+        
+        th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+            color: var(--dark);
+        }
+        
+        tr:hover {
+            background-color: #f8f9fa;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+            font-size: 0.9rem;
+        }
+        
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                text-align: center;
+                gap: 15px;
+            }
+            
+            .charts-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .chart-container {
+                height: 250px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-content">
+                <div>
+                    <h1>Dashboard de Ventas Anuales</h1>
+                    <p class="subtitle">Análisis de productos de abarrotes - Datos anuales</p>
+                </div>
+                <div class="total-sales">
+                    <h2 id="total-unidades">42,215 Unidades</h2>
+                    <p>Vendidas en total</p>
+                </div>
+            </div>
+        </header>
+        
+        <div class="filters">
+            <div class="filter-group">
+                <label for="category-filter">Filtrar por categoría:</label>
+                <select id="category-filter">
+                    <option value="all">Todos los productos</option>
+                    <option value="Alimentos">Alimentos</option>
+                    <option value="Bebidas">Bebidas</option>
+                    <option value="Limpieza">Limpieza</option>
+                    <option value="Servicios">Servicios</option>
+                </select>
+            </div>
+            
+            <div class="filter-group">
+                <label for="product-filter">Filtrar por producto:</label>
+                <select id="product-filter">
+                    <option value="all">Todos los productos</option>
+                </select>
+            </div>
+            
+            <div class="filter-group">
+                <label for="month-filter">Filtrar por mes:</label>
+                <select id="month-filter">
+                    <option value="all">Todos los meses</option>
+                    <option value="Enero">Enero</option>
+                    <option value="Febrero">Febrero</option>
+                    <option value="Marzo">Marzo</option>
+                    <option value="Abril">Abril</option>
+                    <option value="Mayo">Mayo</option>
+                    <option value="Junio">Junio</option>
+                    <option value="Julio">Julio</option>
+                    <option value="Agosto">Agosto</option>
+                    <option value="Septiembre">Septiembre</option>
+                    <option value="Octubre">Octubre</option>
+                    <option value="Noviembre">Noviembre</option>
+                    <option value="Diciembre">Diciembre</option>
+                </select>
+            </div>
+        </div>
+        
+        <div class="stats-cards">
+            <div class="card">
+                <h3>Productos Analizados</h3>
+                <div class="value" id="total-products">20</div>
+            </div>
+            <div class="card">
+                <h3>Ventas Promedio Mensual</h3>
+                <div class="value" id="avg-monthly">3,518</div>
+            </div>
+            <div class="card">
+                <h3>Producto Más Vendido</h3>
+                <div class="value" id="top-product">Papas Fritas</div>
+            </div>
+            <div class="card">
+                <h3>Mes con Más Ventas</h3>
+                <div class="value" id="top-month">Agosto</div>
+            </div>
+        </div>
+        
+        <div class="charts-container">
+            <div class="chart-card">
+                <h2>Ventas por Producto</h2>
+                <div class="chart-container">
+                    <canvas id="salesByProductChart"></canvas>
+                </div>
+            </div>
+            
+            <div class="chart-card">
+                <h2>Ventas Mensuales</h2>
+                <div class="chart-container">
+                    <canvas id="monthlySalesChart"></canvas>
+                </div>
+            </div>
+            
+            <div class="chart-card">
+                <h2>Distribución por Categoría</h2>
+                <div class="chart-container">
+                    <canvas id="categoryChart"></canvas>
+                </div>
+            </div>
+            
+            <div class="chart-card">
+                <h2>Top 10 Productos</h2>
+                <div class="chart-container">
+                    <canvas id="topProductsChart"></canvas>
+                </div>
+            </div>
+        </div>
+        
+        <div class="product-list">
+            <h2>Detalle de Ventas</h2>
+            <div class="table-container">
+                <table id="sales-table">
+                    <thead>
+                        <tr>
+                            <th>Producto</th>
+                            <th>Categoría</th>
+                            <th>Mes</th>
+                            <th>Unidades Vendidas</th>
+                        </tr>
+                    </thead>
+                    <tbody id="sales-table-body">
+                        <!-- Los datos se llenarán con JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <footer>
+            <p>Dashboard de Ventas Anuales de Abarrotes &copy; 2023</p>
+        </footer>
+    </div>
+
+    <script>
+        // Datos del CSV
+        const salesData = [
+            {Producto: "Atún Mar Azul", Mes: "Enero", "Unidades Vendidas": 150},
+            {Producto: "Atún Mar Azul", Mes: "Febrero", "Unidades Vendidas": 83},
+            {Producto: "Atún Mar Azul", Mes: "Marzo", "Unidades Vendidas": 71},
+            {Producto: "Atún Mar Azul", Mes: "Abril", "Unidades Vendidas": 37},
+            {Producto: "Atún Mar Azul", Mes: "Mayo", "Unidades Vendidas": 99},
+            {Producto: "Atún Mar Azul", Mes: "Junio", "Unidades Vendidas": 286},
+            {Producto: "Atún Mar Azul", Mes: "Julio", "Unidades Vendidas": 115},
+            {Producto: "Atún Mar Azul", Mes: "Agosto", "Unidades Vendidas": 297},
+            {Producto: "Atún Mar Azul", Mes: "Septiembre", "Unidades Vendidas": 157},
+            {Producto: "Atún Mar Azul", Mes: "Octubre", "Unidades Vendidas": 23},
+            {Producto: "Atún Mar Azul", Mes: "Noviembre", "Unidades Vendidas": 71},
+            {Producto: "Atún Mar Azul", Mes: "Diciembre", "Unidades Vendidas": 235},
+            {Producto: "Frijoles Bayos Casero", Mes: "Enero", "Unidades Vendidas": 235},
+            {Producto: "Frijoles Bayos Casero", Mes: "Febrero", "Unidades Vendidas": 51},
+            {Producto: "Frijoles Bayos Casero", Mes: "Marzo", "Unidades Vendidas": 140},
+            {Producto: "Frijoles Bayos Casero", Mes: "Abril", "Unidades Vendidas": 92},
+            {Producto: "Frijoles Bayos Casero", Mes: "Mayo", "Unidades Vendidas": 203},
+            {Producto: "Frijoles Bayos Casero", Mes: "Junio", "Unidades Vendidas": 191},
+            {Producto: "Frijoles Bayos Casero", Mes: "Julio", "Unidades Vendidas": 122},
+            {Producto: "Frijoles Bayos Casero", Mes: "Agosto", "Unidades Vendidas": 287},
+            {Producto: "Frijoles Bayos Casero", Mes: "Septiembre", "Unidades Vendidas": 125},
+            {Producto: "Frijoles Bayos Casero", Mes: "Octubre", "Unidades Vendidas": 84},
+            {Producto: "Frijoles Bayos Casero", Mes: "Noviembre", "Unidades Vendidas": 232},
+            {Producto: "Frijoles Bayos Casero", Mes: "Diciembre", "Unidades Vendidas": 257},
+            {Producto: "Agua Purificada Clara", Mes: "Enero", "Unidades Vendidas": 168},
+            {Producto: "Agua Purificada Clara", Mes: "Febrero", "Unidades Vendidas": 194},
+            {Producto: "Agua Purificada Clara", Mes: "Marzo", "Unidades Vendidas": 253},
+            {Producto: "Agua Purificada Clara", Mes: "Abril", "Unidades Vendidas": 89},
+            {Producto: "Agua Purificada Clara", Mes: "Mayo", "Unidades Vendidas": 284},
+            {Producto: "Agua Purificada Clara", Mes: "Junio", "Unidades Vendidas": 207},
+            {Producto: "Agua Purificada Clara", Mes: "Julio", "Unidades Vendidas": 69},
+            {Producto: "Agua Purificada Clara", Mes: "Agosto", "Unidades Vendidas": 133},
+            {Producto: "Agua Purificada Clara", Mes: "Septiembre", "Unidades Vendidas": 208},
+            {Producto: "Agua Purificada Clara", Mes: "Octubre", "Unidades Vendidas": 199},
+            {Producto: "Agua Purificada Clara", Mes: "Noviembre", "Unidades Vendidas": 235},
+            {Producto: "Agua Purificada Clara", Mes: "Diciembre", "Unidades Vendidas": 147},
+            {Producto: "Refresco ColaMax", Mes: "Enero", "Unidades Vendidas": 127},
+            {Producto: "Refresco ColaMax", Mes: "Febrero", "Unidades Vendidas": 26},
+            {Producto: "Refresco ColaMax", Mes: "Marzo", "Unidades Vendidas": 201},
+            {Producto: "Refresco ColaMax", Mes: "Abril", "Unidades Vendidas": 160},
+            {Producto: "Refresco ColaMax", Mes: "Mayo", "Unidades Vendidas": 262},
+            {Producto: "Refresco ColaMax", Mes: "Junio", "Unidades Vendidas": 45},
+            {Producto: "Refresco ColaMax", Mes: "Julio", "Unidades Vendidas": 193},
+            {Producto: "Refresco ColaMax", Mes: "Agosto", "Unidades Vendidas": 107},
+            {Producto: "Refresco ColaMax", Mes: "Septiembre", "Unidades Vendidas": 236},
+            {Producto: "Refresco ColaMax", Mes: "Octubre", "Unidades Vendidas": 148},
+            {Producto: "Refresco ColaMax", Mes: "Noviembre", "Unidades Vendidas": 213},
+            {Producto: "Refresco ColaMax", Mes: "Diciembre", "Unidades Vendidas": 51},
+            {Producto: "Pan Blanco DeliPan", Mes: "Enero", "Unidades Vendidas": 164},
+            {Producto: "Pan Blanco DeliPan", Mes: "Febrero", "Unidades Vendidas": 168},
+            {Producto: "Pan Blanco DeliPan", Mes: "Marzo", "Unidades Vendidas": 252},
+            {Producto: "Pan Blanco DeliPan", Mes: "Abril", "Unidades Vendidas": 244},
+            {Producto: "Pan Blanco DeliPan", Mes: "Mayo", "Unidades Vendidas": 216},
+            {Producto: "Pan Blanco DeliPan", Mes: "Junio", "Unidades Vendidas": 193},
+            {Producto: "Pan Blanco DeliPan", Mes: "Julio", "Unidades Vendidas": 172},
+            {Producto: "Pan Blanco DeliPan", Mes: "Agosto", "Unidades Vendidas": 243},
+            {Producto: "Pan Blanco DeliPan", Mes: "Septiembre", "Unidades Vendidas": 115},
+            {Producto: "Pan Blanco DeliPan", Mes: "Octubre", "Unidades Vendidas": 224},
+            {Producto: "Pan Blanco DeliPan", Mes: "Noviembre", "Unidades Vendidas": 92},
+            {Producto: "Pan Blanco DeliPan", Mes: "Diciembre", "Unidades Vendidas": 89},
+            {Producto: "Tortillas La Tradición", Mes: "Enero", "Unidades Vendidas": 127},
+            {Producto: "Tortillas La Tradición", Mes: "Febrero", "Unidades Vendidas": 128},
+            {Producto: "Tortillas La Tradición", Mes: "Marzo", "Unidades Vendidas": 103},
+            {Producto: "Tortillas La Tradición", Mes: "Abril", "Unidades Vendidas": 206},
+            {Producto: "Tortillas La Tradición", Mes: "Mayo", "Unidades Vendidas": 134},
+            {Producto: "Tortillas La Tradición", Mes: "Junio", "Unidades Vendidas": 205},
+            {Producto: "Tortillas La Tradición", Mes: "Julio", "Unidades Vendidas": 178},
+            {Producto: "Tortillas La Tradición", Mes: "Agosto", "Unidades Vendidas": 245},
+            {Producto: "Tortillas La Tradición", Mes: "Septiembre", "Unidades Vendidas": 265},
+            {Producto: "Tortillas La Tradición", Mes: "Octubre", "Unidades Vendidas": 135},
+            {Producto: "Tortillas La Tradición", Mes: "Noviembre", "Unidades Vendidas": 35},
+            {Producto: "Tortillas La Tradición", Mes: "Diciembre", "Unidades Vendidas": 85},
+            {Producto: "Papas Fritas Croqui", Mes: "Enero", "Unidades Vendidas": 254},
+            {Producto: "Papas Fritas Croqui", Mes: "Febrero", "Unidades Vendidas": 244},
+            {Producto: "Papas Fritas Croqui", Mes: "Marzo", "Unidades Vendidas": 191},
+            {Producto: "Papas Fritas Croqui", Mes: "Abril", "Unidades Vendidas": 185},
+            {Producto: "Papas Fritas Croqui", Mes: "Mayo", "Unidades Vendidas": 65},
+            {Producto: "Papas Fritas Croqui", Mes: "Junio", "Unidades Vendidas": 67},
+            {Producto: "Papas Fritas Croqui", Mes: "Julio", "Unidades Vendidas": 272},
+            {Producto: "Papas Fritas Croqui", Mes: "Agosto", "Unidades Vendidas": 227},
+            {Producto: "Papas Fritas Croqui", Mes: "Septiembre", "Unidades Vendidas": 298},
+            {Producto: "Papas Fritas Croqui", Mes: "Octubre", "Unidades Vendidas": 97},
+            {Producto: "Papas Fritas Croqui", Mes: "Noviembre", "Unidades Vendidas": 123},
+            {Producto: "Papas Fritas Croqui", Mes: "Diciembre", "Unidades Vendidas": 293},
+            {Producto: "Chocolate CacaoFino", Mes: "Enero", "Unidades Vendidas": 106},
+            {Producto: "Chocolate CacaoFino", Mes: "Febrero", "Unidades Vendidas": 267},
+            {Producto: "Chocolate CacaoFino", Mes: "Marzo", "Unidades Vendidas": 205},
+            {Producto: "Chocolate CacaoFino", Mes: "Abril", "Unidades Vendidas": 159},
+            {Producto: "Chocolate CacaoFino", Mes: "Mayo", "Unidades Vendidas": 191},
+            {Producto: "Chocolate CacaoFino", Mes: "Junio", "Unidades Vendidas": 222},
+            {Producto: "Chocolate CacaoFino", Mes: "Julio", "Unidades Vendidas": 136},
+            {Producto: "Chocolate CacaoFino", Mes: "Agosto", "Unidades Vendidas": 260},
+            {Producto: "Chocolate CacaoFino", Mes: "Septiembre", "Unidades Vendidas": 43},
+            {Producto: "Chocolate CacaoFino", Mes: "Octubre", "Unidades Vendidas": 271},
+            {Producto: "Chocolate CacaoFino", Mes: "Noviembre", "Unidades Vendidas": 161},
+            {Producto: "Chocolate CacaoFino", Mes: "Diciembre", "Unidades Vendidas": 146},
+            {Producto: "Jabón PuriSkin", Mes: "Enero", "Unidades Vendidas": 67},
+            {Producto: "Jabón PuriSkin", Mes: "Febrero", "Unidades Vendidas": 36},
+            {Producto: "Jabón PuriSkin", Mes: "Marzo", "Unidades Vendidas": 79},
+            {Producto: "Jabón PuriSkin", Mes: "Abril", "Unidades Vendidas": 31},
+            {Producto: "Jabón PuriSkin", Mes: "Mayo", "Unidades Vendidas": 107},
+            {Producto: "Jabón PuriSkin", Mes: "Junio", "Unidades Vendidas": 83},
+            {Producto: "Jabón PuriSkin", Mes: "Julio", "Unidades Vendidas": 266},
+            {Producto: "Jabón PuriSkin", Mes: "Agosto", "Unidades Vendidas": 78},
+            {Producto: "Jabón PuriSkin", Mes: "Septiembre", "Unidades Vendidas": 43},
+            {Producto: "Jabón PuriSkin", Mes: "Octubre", "Unidades Vendidas": 284},
+            {Producto: "Jabón PuriSkin", Mes: "Noviembre", "Unidades Vendidas": 279},
+            {Producto: "Jabón PuriSkin", Mes: "Diciembre", "Unidades Vendidas": 138},
+            {Producto: "Detergente UltraClean", Mes: "Enero", "Unidades Vendidas": 233},
+            {Producto: "Detergente UltraClean", Mes: "Febrero", "Unidades Vendidas": 72},
+            {Producto: "Detergente UltraClean", Mes: "Marzo", "Unidades Vendidas": 161},
+            {Producto: "Detergente UltraClean", Mes: "Abril", "Unidades Vendidas": 155},
+            {Producto: "Detergente UltraClean", Mes: "Mayo", "Unidades Vendidas": 118},
+            {Producto: "Detergente UltraClean", Mes: "Junio", "Unidades Vendidas": 183},
+            {Producto: "Detergente UltraClean", Mes: "Julio", "Unidades Vendidas": 79},
+            {Producto: "Detergente UltraClean", Mes: "Agosto", "Unidades Vendidas": 222},
+            {Producto: "Detergente UltraClean", Mes: "Septiembre", "Unidades Vendidas": 235},
+            {Producto: "Detergente UltraClean", Mes: "Octubre", "Unidades Vendidas": 241},
+            {Producto: "Detergente UltraClean", Mes: "Noviembre", "Unidades Vendidas": 162},
+            {Producto: "Detergente UltraClean", Mes: "Diciembre", "Unidades Vendidas": 117},
+            {Producto: "Leche Vaquita", Mes: "Enero", "Unidades Vendidas": 28},
+            {Producto: "Leche Vaquita", Mes: "Febrero", "Unidades Vendidas": 263},
+            {Producto: "Leche Vaquita", Mes: "Marzo", "Unidades Vendidas": 247},
+            {Producto: "Leche Vaquita", Mes: "Abril", "Unidades Vendidas": 135},
+            {Producto: "Leche Vaquita", Mes: "Mayo", "Unidades Vendidas": 181},
+            {Producto: "Leche Vaquita", Mes: "Junio", "Unidades Vendidas": 170},
+            {Producto: "Leche Vaquita", Mes: "Julio", "Unidades Vendidas": 300},
+            {Producto: "Leche Vaquita", Mes: "Agosto", "Unidades Vendidas": 267},
+            {Producto: "Leche Vaquita", Mes: "Septiembre", "Unidades Vendidas": 176},
+            {Producto: "Leche Vaquita", Mes: "Octubre", "Unidades Vendidas": 40},
+            {Producto: "Leche Vaquita", Mes: "Noviembre", "Unidades Vendidas": 79},
+            {Producto: "Leche Vaquita", Mes: "Diciembre", "Unidades Vendidas": 297},
+            {Producto: "Queso Panela Rancho Feliz", Mes: "Enero", "Unidades Vendidas": 52},
+            {Producto: "Queso Panela Rancho Feliz", Mes: "Febrero", "Unidades Vendidas": 192},
+            {Producto: "Queso Panela Rancho Feliz", Mes: "Marzo", "Unidades Vendidas": 184},
+            {Producto: "Queso Panela Rancho Feliz", Mes: "Abril", "Unidades Vendidas": 130},
+            {Producto: "Queso Panela Rancho Feliz", Mes: "Mayo", "Unidades Vendidas": 203},
+            {Producto: "Queso Panela Rancho Feliz", Mes: "Junio", "Unidades Vendidas": 215},
+            {Producto: "Queso Panela Rancho Feliz", Mes: "Julio", "Unidades Vendidas": 109},
+            {Producto: "Queso Panela Rancho Feliz", Mes: "Agosto", "Unidades Vendidas": 173},
+            {Producto: "Queso Panela Rancho Feliz", Mes: "Septiembre", "Unidades Vendidas": 243},
+            {Producto: "Queso Panela Rancho Feliz", Mes: "Octubre", "Unidades Vendidas": 61},
+            {Producto: "Queso Panela Rancho Feliz", Mes: "Noviembre", "Unidades Vendidas": 111},
+            {Producto: "Queso Panela Rancho Feliz", Mes: "Diciembre", "Unidades Vendidas": 137},
+            {Producto: "Jamón de Pavo Selecto", Mes: "Enero", "Unidades Vendidas": 201},
+            {Producto: "Jamón de Pavo Selecto", Mes: "Febrero", "Unidades Vendidas": 45},
+            {Producto: "Jamón de Pavo Selecto", Mes: "Marzo", "Unidades Vendidas": 266},
+            {Producto: "Jamón de Pavo Selecto", Mes: "Abril", "Unidades Vendidas": 282},
+            {Producto: "Jamón de Pavo Selecto", Mes: "Mayo", "Unidades Vendidas": 174},
+            {Producto: "Jamón de Pavo Selecto", Mes: "Junio", "Unidades Vendidas": 32},
+            {Producto: "Jamón de Pavo Selecto", Mes: "Julio", "Unidades Vendidas": 277},
+            {Producto: "Jamón de Pavo Selecto", Mes: "Agosto", "Unidades Vendidas": 242},
+            {Producto: "Jamón de Pavo Selecto", Mes: "Septiembre", "Unidades Vendidas": 227},
+            {Producto: "Jamón de Pavo Selecto", Mes: "Octubre", "Unidades Vendidas": 167},
+            {Producto: "Jamón de Pavo Selecto", Mes: "Noviembre", "Unidades Vendidas": 171},
+            {Producto: "Jamón de Pavo Selecto", Mes: "Diciembre", "Unidades Vendidas": 202},
+            {Producto: "Salchichas SuperDog", Mes: "Enero", "Unidades Vendidas": 57},
+            {Producto: "Salchichas SuperDog", Mes: "Febrero", "Unidades Vendidas": 185},
+            {Producto: "Salchichas SuperDog", Mes: "Marzo", "Unidades Vendidas": 186},
+            {Producto: "Salchichas SuperDog", Mes: "Abril", "Unidades Vendidas": 35},
+            {Producto: "Salchichas SuperDog", Mes: "Mayo", "Unidades Vendidas": 240},
+            {Producto: "Salchichas SuperDog", Mes: "Junio", "Unidades Vendidas": 117},
+            {Producto: "Salchichas SuperDog", Mes: "Julio", "Unidades Vendidas": 141},
+            {Producto: "Salchichas SuperDog", Mes: "Agosto", "Unidades Vendidas": 157},
+            {Producto: "Salchichas SuperDog", Mes: "Septiembre", "Unidades Vendidas": 131},
+            {Producto: "Salchichas SuperDog", Mes: "Octubre", "Unidades Vendidas": 105},
+            {Producto: "Salchichas SuperDog", Mes: "Noviembre", "Unidades Vendidas": 267},
+            {Producto: "Salchichas SuperDog", Mes: "Diciembre", "Unidades Vendidas": 239},
+            {Producto: "Escoba Bristol", Mes: "Enero", "Unidades Vendidas": 107},
+            {Producto: "Escoba Bristol", Mes: "Febrero", "Unidades Vendidas": 266},
+            {Producto: "Escoba Bristol", Mes: "Marzo", "Unidades Vendidas": 50},
+            {Producto: "Escoba Bristol", Mes: "Abril", "Unidades Vendidas": 250},
+            {Producto: "Escoba Bristol", Mes: "Mayo", "Unidades Vendidas": 45},
+            {Producto: "Escoba Bristol", Mes: "Junio", "Unidades Vendidas": 204},
+            {Producto: "Escoba Bristol", Mes: "Julio", "Unidades Vendidas": 226},
+            {Producto: "Escoba Bristol", Mes: "Agosto", "Unidades Vendidas": 107},
+            {Producto: "Escoba Bristol", Mes: "Septiembre", "Unidades Vendidas": 114},
+            {Producto: "Escoba Bristol", Mes: "Octubre", "Unidades Vendidas": 272},
+            {Producto: "Escoba Bristol", Mes: "Noviembre", "Unidades Vendidas": 77},
+            {Producto: "Escoba Bristol", Mes: "Diciembre", "Unidades Vendidas": 72},
+            {Producto: "Fabuloso Lavanda", Mes: "Enero", "Unidades Vendidas": 114},
+            {Producto: "Fabuloso Lavanda", Mes: "Febrero", "Unidades Vendidas": 221},
+            {Producto: "Fabuloso Lavanda", Mes: "Marzo", "Unidades Vendidas": 149},
+            {Producto: "Fabuloso Lavanda", Mes: "Abril", "Unidades Vendidas": 112},
+            {Producto: "Fabuloso Lavanda", Mes: "Mayo", "Unidades Vendidas": 139},
+            {Producto: "Fabuloso Lavanda", Mes: "Junio", "Unidades Vendidas": 135},
+            {Producto: "Fabuloso Lavanda", Mes: "Julio", "Unidades Vendidas": 102},
+            {Producto: "Fabuloso Lavanda", Mes: "Agosto", "Unidades Vendidas": 47},
+            {Producto: "Fabuloso Lavanda", Mes: "Septiembre", "Unidades Vendidas": 67},
+            {Producto: "Fabuloso Lavanda", Mes: "Octubre", "Unidades Vendidas": 118},
+            {Producto: "Fabuloso Lavanda", Mes: "Noviembre", "Unidades Vendidas": 205},
+            {Producto: "Fabuloso Lavanda", Mes: "Diciembre", "Unidades Vendidas": 154},
+            {Producto: "Recarga Telcel", Mes: "Enero", "Unidades Vendidas": 96},
+            {Producto: "Recarga Telcel", Mes: "Febrero", "Unidades Vendidas": 216},
+            {Producto: "Recarga Telcel", Mes: "Marzo", "Unidades Vendidas": 158},
+            {Producto: "Recarga Telcel", Mes: "Abril", "Unidades Vendidas": 265},
+            {Producto: "Recarga Telcel", Mes: "Mayo", "Unidades Vendidas": 132},
+            {Producto: "Recarga Telcel", Mes: "Junio", "Unidades Vendidas": 23},
+            {Producto: "Recarga Telcel", Mes: "Julio", "Unidades Vendidas": 193},
+            {Producto: "Recarga Telcel", Mes: "Agosto", "Unidades Vendidas": 274},
+            {Producto: "Recarga Telcel", Mes: "Septiembre", "Unidades Vendidas": 294},
+            {Producto: "Recarga Telcel", Mes: "Octubre", "Unidades Vendidas": 102},
+            {Producto: "Recarga Telcel", Mes: "Noviembre", "Unidades Vendidas": 163},
+            {Producto: "Recarga Telcel", Mes: "Diciembre", "Unidades Vendidas": 36},
+            {Producto: "Copias e Impresiones", Mes: "Enero", "Unidades Vendidas": 47},
+            {Producto: "Copias e Impresiones", Mes: "Febrero", "Unidades Vendidas": 171},
+            {Producto: "Copias e Impresiones", Mes: "Marzo", "Unidades Vendidas": 88},
+            {Producto: "Copias e Impresiones", Mes: "Abril", "Unidades Vendidas": 228},
+            {Producto: "Copias e Impresiones", Mes: "Mayo", "Unidades Vendidas": 297},
+            {Producto: "Copias e Impresiones", Mes: "Junio", "Unidades Vendidas": 215},
+            {Producto: "Copias e Impresiones", Mes: "Julio", "Unidades Vendidas": 242},
+            {Producto: "Copias e Impresiones", Mes: "Agosto", "Unidades Vendidas": 123},
+            {Producto: "Copias e Impresiones", Mes: "Septiembre", "Unidades Vendidas": 124},
+            {Producto: "Copias e Impresiones", Mes: "Octubre", "Unidades Vendidas": 27},
+            {Producto: "Copias e Impresiones", Mes: "Noviembre", "Unidades Vendidas": 222},
+            {Producto: "Copias e Impresiones", Mes: "Diciembre", "Unidades Vendidas": 234}
+        ];
+
+        // Asignar categorías a los productos
+        const productCategories = {
+            "Atún Mar Azul": "Alimentos",
+            "Frijoles Bayos Casero": "Alimentos",
+            "Agua Purificada Clara": "Bebidas",
+            "Refresco ColaMax": "Bebidas",
+            "Pan Blanco DeliPan": "Alimentos",
+            "Tortillas La Tradición": "Alimentos",
+            "Papas Fritas Croqui": "Alimentos",
+            "Chocolate CacaoFino": "Alimentos",
+            "Jabón PuriSkin": "Limpieza",
+            "Detergente UltraClean": "Limpieza",
+            "Leche Vaquita": "Alimentos",
+            "Queso Panela Rancho Feliz": "Alimentos",
+            "Jamón de Pavo Selecto": "Alimentos",
+            "Salchichas SuperDog": "Alimentos",
+            "Escoba Bristol": "Limpieza",
+            "Fabuloso Lavanda": "Limpieza",
+            "Recarga Telcel": "Servicios",
+            "Copias e Impresiones": "Servicios"
+        };
+
+        // Añadir categorías a los datos
+        salesData.forEach(item => {
+            item.Categoria = productCategories[item.Producto];
+        });
+
+        // Variables globales para los gráficos
+        let salesByProductChart, monthlySalesChart, categoryChart, topProductsChart;
+        let filteredData = [...salesData];
+
+        // Inicializar el dashboard
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeFilters();
+            updateDashboard();
+        });
+
+        // Inicializar los filtros
+        function initializeFilters() {
+            // Llenar el filtro de productos
+            const productFilter = document.getElementById('product-filter');
+            const products = [...new Set(salesData.map(item => item.Producto))].sort();
+            
+            products.forEach(product => {
+                const option = document.createElement('option');
+                option.value = product;
+                option.textContent = product;
+                productFilter.appendChild(option);
+            });
+
+            // Agregar event listeners a los filtros
+            document.getElementById('category-filter').addEventListener('change', updateDashboard);
+            document.getElementById('product-filter').addEventListener('change', updateDashboard);
+            document.getElementById('month-filter').addEventListener('change', updateDashboard);
+        }
+
+        // Actualizar el dashboard basado en los filtros
+        function updateDashboard() {
+            const categoryFilter = document.getElementById('category-filter').value;
+            const productFilter = document.getElementById('product-filter').value;
+            const monthFilter = document.getElementById('month-filter').value;
+
+            // Aplicar filtros
+            filteredData = salesData.filter(item => {
+                return (categoryFilter === 'all' || item.Categoria === categoryFilter) &&
+                       (productFilter === 'all' || item.Producto === productFilter) &&
+                       (monthFilter === 'all' || item.Mes === monthFilter);
+            });
+
+            updateStatsCards();
+            updateCharts();
+            updateSalesTable();
+        }
+
+        // Actualizar las tarjetas de estadísticas
+        function updateStatsCards() {
+            // Calcular estadísticas
+            const totalProducts = new Set(filteredData.map(item => item.Producto)).size;
+            const totalSales = filteredData.reduce((sum, item) => sum + item["Unidades Vendidas"], 0);
+            const avgMonthly = totalSales / (filteredData.length > 0 ? filteredData.length / 12 : 1);
+            
+            // Encontrar el producto más vendido
+            const productSales = {};
+            filteredData.forEach(item => {
+                if (!productSales[item.Producto]) {
+                    productSales[item.Producto] = 0;
+                }
+                productSales[item.Producto] += item["Unidades Vendidas"];
+            });
+            
+            let topProduct = "N/A";
+            let maxSales = 0;
+            for (const product in productSales) {
+                if (productSales[product] > maxSales) {
+                    maxSales = productSales[product];
+                    topProduct = product;
+                }
+            }
+            
+            // Encontrar el mes con más ventas
+            const monthSales = {};
+            filteredData.forEach(item => {
+                if (!monthSales[item.Mes]) {
+                    monthSales[item.Mes] = 0;
+                }
+                monthSales[item.Mes] += item["Unidades Vendidas"];
+            });
+            
+            let topMonth = "N/A";
+            let maxMonthSales = 0;
+            for (const month in monthSales) {
+                if (monthSales[month] > maxMonthSales) {
+                    maxMonthSales = monthSales[month];
+                    topMonth = month;
+                }
+            }
+            
+            // Actualizar las tarjetas
+            document.getElementById('total-products').textContent = totalProducts;
+            document.getElementById('total-unidades').textContent = totalSales.toLocaleString() + ' Unidades';
+            document.getElementById('avg-monthly').textContent = Math.round(avgMonthly).toLocaleString();
+            document.getElementById('top-product').textContent = topProduct.length > 15 ? topProduct.substring(0, 15) + '...' : topProduct;
+            document.getElementById('top-month').textContent = topMonth;
+        }
+
+        // Actualizar los gráficos
+        function updateCharts() {
+            updateSalesByProductChart();
+            updateMonthlySalesChart();
+            updateCategoryChart();
+            updateTopProductsChart();
+        }
+
+        // Gráfico de ventas por producto
+        function updateSalesByProductChart() {
+            const ctx = document.getElementById('salesByProductChart').getContext('2d');
+            
+            // Calcular ventas por producto
+            const productSales = {};
+            filteredData.forEach(item => {
+                if (!productSales[item.Producto]) {
+                    productSales[item.Producto] = 0;
+                }
+                productSales[item.Producto] += item["Unidades Vendidas"];
+            });
+            
+            const products = Object.keys(productSales);
+            const sales = Object.values(productSales);
+            
+            // Colores para el gráfico
+            const backgroundColors = products.map((_, i) => {
+                const hue = (i * 137.508) % 360; // Distribución áurea de colores
+                return `hsl(${hue}, 70%, 65%)`;
+            });
+            
+            if (salesByProductChart) {
+                salesByProductChart.destroy();
+            }
+            
+            salesByProductChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: products,
+                    datasets: [{
+                        label: 'Unidades Vendidas',
+                        data: sales,
+                        backgroundColor: backgroundColors,
+                        borderColor: backgroundColors.map(color => color.replace('65%)', '50%)')),
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'Unidades Vendidas'
+                            }
+                        },
+                        x: {
+                            ticks: {
+                                maxRotation: 45,
+                                minRotation: 45
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return `Ventas: ${context.parsed.y} unidades`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Gráfico de ventas mensuales
+        function updateMonthlySalesChart() {
+            const ctx = document.getElementById('monthlySalesChart').getContext('2d');
+            
+            // Calcular ventas por mes
+            const monthOrder = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 
+                               'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+            
+            const monthSales = {};
+            monthOrder.forEach(month => {
+                monthSales[month] = 0;
+            });
+            
+            filteredData.forEach(item => {
+                monthSales[item.Mes] += item["Unidades Vendidas"];
+            });
+            
+            const months = monthOrder;
+            const sales = months.map(month => monthSales[month]);
+            
+            if (monthlySalesChart) {
+                monthlySalesChart.destroy();
+            }
+            
+            monthlySalesChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: months,
+                    datasets: [{
+                        label: 'Unidades Vendidas',
+                        data: sales,
+                        backgroundColor: 'rgba(54, 162, 235, 0.2)',
+                        borderColor: 'rgba(54, 162, 235, 1)',
+                        borderWidth: 2,
+                        tension: 0.3,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'Unidades Vendidas'
+                            }
+                        }
+                    },
+                    plugins: {
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return `Ventas: ${context.parsed.y} unidades`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Gráfico de distribución por categoría
+        function updateCategoryChart() {
+            const ctx = document.getElementById('categoryChart').getContext('2d');
+            
+            // Calcular ventas por categoría
+            const categorySales = {};
+            filteredData.forEach(item => {
+                if (!categorySales[item.Categoria]) {
+                    categorySales[item.Categoria] = 0;
+                }
+                categorySales[item.Categoria] += item["Unidades Vendidas"];
+            });
+            
+            const categories = Object.keys(categorySales);
+            const sales = Object.values(categorySales);
+            
+            // Colores para las categorías
+            const categoryColors = {
+                'Alimentos': '#FF6384',
+                'Bebidas': '#36A2EB',
+                'Limpieza': '#FFCE56',
+                'Servicios': '#4BC0C0'
+            };
+            
+            const backgroundColors = categories.map(cat => categoryColors[cat] || '#CCCCCC');
+            
+            if (categoryChart) {
+                categoryChart.destroy();
+            }
+            
+            categoryChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: categories,
+                    datasets: [{
+                        data: sales,
+                        backgroundColor: backgroundColors,
+                        borderColor: backgroundColors.map(color => color.replace('0.8', '1')),
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                    const percentage = Math.round((context.parsed / total) * 100);
+                                    return `${context.label}: ${context.parsed} unidades (${percentage}%)`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Gráfico de top 10 productos
+        function updateTopProductsChart() {
+            const ctx = document.getElementById('topProductsChart').getContext('2d');
+            
+            // Calcular ventas por producto
+            const productSales = {};
+            filteredData.forEach(item => {
+                if (!productSales[item.Producto]) {
+                    productSales[item.Producto] = 0;
+                }
+                productSales[item.Producto] += item["Unidades Vendidas"];
+            });
+            
+            // Ordenar productos por ventas y tomar los top 10
+            const sortedProducts = Object.entries(productSales)
+                .sort((a, b) => b[1] - a[1])
+                .slice(0, 10);
+            
+            const products = sortedProducts.map(item => item[0]);
+            const sales = sortedProducts.map(item => item[1]);
+            
+            // Colores para el gráfico
+            const backgroundColors = products.map((_, i) => {
+                const hue = (i * 36) % 360; // Distribución uniforme de colores
+                return `hsl(${hue}, 70%, 65%)`;
+            });
+            
+            if (topProductsChart) {
+                topProductsChart.destroy();
+            }
+            
+            topProductsChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: products,
+                    datasets: [{
+                        label: 'Unidades Vendidas',
+                        data: sales,
+                        backgroundColor: backgroundColors,
+                        borderColor: backgroundColors.map(color => color.replace('65%)', '50%)')),
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'Unidades Vendidas'
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return `Ventas: ${context.parsed.x} unidades`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Actualizar la tabla de ventas
+        function updateSalesTable() {
+            const tableBody = document.getElementById('sales-table-body');
+            tableBody.innerHTML = '';
+            
+            // Ordenar datos por producto y mes
+            const monthOrder = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 
+                               'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+            
+            const sortedData = [...filteredData].sort((a, b) => {
+                if (a.Producto === b.Producto) {
+                    return monthOrder.indexOf(a.Mes) - monthOrder.indexOf(b.Mes);
+                }
+                return a.Producto.localeCompare(b.Producto);
+            });
+            
+            // Llenar la tabla
+            sortedData.forEach(item => {
+                const row = document.createElement('tr');
+                
+                const productCell = document.createElement('td');
+                productCell.textContent = item.Producto;
+                row.appendChild(productCell);
+                
+                const categoryCell = document.createElement('td');
+                categoryCell.textContent = item.Categoria;
+                row.appendChild(categoryCell);
+                
+                const monthCell = document.createElement('td');
+                monthCell.textContent = item.Mes;
+                row.appendChild(monthCell);
+                
+                const salesCell = document.createElement('td');
+                salesCell.textContent = item["Unidades Vendidas"];
+                row.appendChild(salesCell);
+                
+                tableBody.appendChild(row);
+            });
+        }
+    </script>
+</body>
+</html>
